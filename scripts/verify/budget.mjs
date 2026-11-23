@@ -31,12 +31,12 @@ const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWe
 /**
  * Ceilings per tier. Triangles are the design's; draw calls and bodies were re-based on the built scene (2026-10-25):
  * every letter has its own iron material (per-letter heat) and a mirrored reflection mesh, and post adds its passes, so
- * the hero measures ≈ 95 calls on high and ≈ 63 on mid while holding 60 fps with physics under 0.25 ms; 19 bodies =
- * 15 letters + 3 initials + the one shared static body every rope anchor and wall collider hangs on.
+ * the hero measures ≈ 95 calls on high and ≈ 63 on mid while holding 60 fps with physics under 0.25 ms; 20 bodies =
+ * 15 letters + 4 initials + the one shared static body every rope anchor and wall collider hangs on.
  */
 const BUDGET = {
-  high: { triangles: 120_000, calls: 110, bodies: 19, dpr: 2, post: true, shadows: true },
-  mid: { triangles: 60_000, calls: 75, bodies: 19, dpr: 1.5, post: false, shadows: false },
+  high: { triangles: 120_000, calls: 110, bodies: 20, dpr: 2, post: true, shadows: true },
+  mid: { triangles: 60_000, calls: 75, bodies: 20, dpr: 1.5, post: false, shadows: false },
   low: { triangles: 0, calls: 0, bodies: 0, dpr: 0, post: false, shadows: false },
 };
 const PHYSICS_MS_PHONE = 2;

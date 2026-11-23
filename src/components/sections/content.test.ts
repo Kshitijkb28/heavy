@@ -11,10 +11,10 @@ describe("prettyUrl", () => {
 });
 
 describe("splitOnce", () => {
-  it("links the company inside the now line without altering a character", () => {
-    const parts = splitOnce(profile.nowLine, profile.now.company);
+  it("links the company inside the latest line without altering a character", () => {
+    const parts = splitOnce(profile.latestLine, profile.latest.company);
     expect(parts).not.toBeNull();
-    expect(parts!.join("")).toBe(profile.nowLine);
+    expect(parts!.join("")).toBe(profile.latestLine);
     expect(parts![1]).toBe("Ethara AI");
     expect(parts![0].endsWith("at ")).toBe(true);
   });
@@ -26,7 +26,7 @@ describe("splitOnce", () => {
 
 describe("splitEmail", () => {
   it("splits the résumé email at the @", () => {
-    expect(splitEmail(profile.email)).toEqual({ local: "Kshitijbhardwajkb28", domain: "gmail.com" });
+    expect(splitEmail(profile.email)).toEqual({ local: "kshitijbhardwajkb28", domain: "gmail.com" });
   });
   it("keeps a string without @ intact", () => {
     expect(splitEmail("nope")).toEqual({ local: "nope", domain: "" });

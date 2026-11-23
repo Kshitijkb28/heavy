@@ -2,7 +2,7 @@
  * Pure drive functions for the world (no three, no DOM): what each lit thing does for a given journey parameter `t`,
  * the beacon phase, the lamp pendulum, procedural noise and the wall/plate layout maths. Unit-tested in `world.test.ts`.
  */
-import { BAY_DRIVE, DOOR, HAZE, INITIALS, LAMP, TUBE_WINDOW } from "./layout";
+import { BAY_DRIVE, DOOR, HAZE, INITIALS, LAMP, TUBE_WINDOW, TUBES } from "./layout";
 
 export const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -36,10 +36,10 @@ export function beaconPhase(elapsed: number, period = 9): number {
 }
 
 /**
- * Fluorescent tube `index` (0–4) for the journey parameter `t`: 0 before its window, a deterministic strobe inside it
- * (sparse at first, dense at the end), 1 once lit. Driven by `t` so scrubbing is repeatable.
+ * Fluorescent tube `index` (0 … count − 1) for the journey parameter `t`: 0 before its window, a deterministic strobe
+ * inside it (sparse at first, dense at the end), 1 once lit. Driven by `t` so scrubbing is repeatable.
  */
-export function tubeLevel(t: number, index: number, count = 5, window: { start: number; end: number } = TUBE_WINDOW): number {
+export function tubeLevel(t: number, index: number, count = TUBES.length, window: { start: number; end: number } = TUBE_WINDOW): number {
   const span = (window.end - window.start) / count;
   const t0 = window.start + index * span;
   const p = (t - t0) / span;
@@ -69,11 +69,16 @@ export function doorAngle(t: number): number {
   return DOOR.ajar + (DOOR.open - DOOR.ajar) * smoothstep(DOOR.swing[0], DOOR.swing[1], t);
 }
 
-/** z of the Projects follow spot: holds on each initial and slides between the sub-stops (t 3.0 / 3.33 / 3.66). */
-export function initialSpotZ(t: number): number {
-  const u = clamp01(t - 3);
-  const [z0, z1, z2] = INITIALS.zs;
-  return z0 + (z1 - z0) * smoothstep(0.08, 0.25, u) + (z2 - z1) * smoothstep(0.42, 0.58, u);
+/**
+ * z of the Projects follow spot: holds on initial i at its sub-stop (t = 3 + i / n: 3.0 / 3.25 / 3.5 / 3.75 for four)
+ * and slides to the next one across the middle half of the gap between them.
+ */
+export function initialSpotZ(t: number, zs: readonly number[] = INITIALS.zs): number {
+  const n = zs.length;
+  const u = clamp01(t - 3) * n;
+  let z = zs[0];
+  for (let i = 0; i + 1 < n; i++) z += (zs[i + 1] - zs[i]) * smoothstep(i + 0.25, i + 0.75, u);
+  return z;
 }
 
 /** FogExp2 density for `t`: the hall haze inside, thinning once the camera is through the door. */

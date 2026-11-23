@@ -22,7 +22,21 @@ export const metadata: Metadata = {
   applicationName: "Kshitij Bhardwaj",
   authors: [{ name: profile.name, url: SITE.url }],
   creator: profile.name,
-  keywords: ["Kshitij Bhardwaj", "Full Stack Developer", "Gurugram", "Python", "FastAPI", "React", "Laravel", "Node.js", "LLM"],
+  keywords: [
+    "Kshitij Bhardwaj",
+    "Software Engineer",
+    "Full-Stack Developer",
+    "Gurugram",
+    "Python",
+    "FastAPI",
+    "Laravel",
+    "Node.js",
+    "React",
+    "React Native",
+    "Rust",
+    "LLM Evaluation",
+    "RL Environments",
+  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -56,7 +70,6 @@ const personJsonLd = {
   url: SITE.url,
   email: `mailto:${profile.email}`,
   address: { "@type": "PostalAddress", addressLocality: profile.city, addressCountry: "IN" },
-  worksFor: { "@type": "Organization", name: profile.now.company, url: profile.now.href },
   sameAs: [links.linkedin.href, links.github.href, SITE.url],
 };
 

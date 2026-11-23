@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bayLevels, beaconPhase, doorAngle, doorVolumeLevel, fogDensity, hash1, initialSpotZ, lampLive, layoutPlate, mulberry32, noiseField, pendulumEnergy, rectArea, smoothstep, splitWall, stepPendulum, tubeLevel } from "./drives";
-import { BAY_DRIVE, BAYS, DOOR, LAMP, TUBE_WINDOW, TUBES } from "./layout";
+import { BAY_DRIVE, BAYS, DOOR, INITIALS, LAMP, TUBE, TUBE_WINDOW, TUBES } from "./layout";
 
 describe("beaconPhase", () => {
   it("runs 0 → 1 once per 9 s turn and wraps", () => {
@@ -26,9 +26,19 @@ describe("tubeLevel", () => {
         expect(v).toBeLessThanOrEqual(1);
       }
     }
+    const last = TUBES.length - 1;
     expect(tubeLevel(3.77, 0)).toBe(1);
-    expect(tubeLevel(3.77, 4)).toBe(0);
-    expect(tubeLevel(4.4, 4)).toBe(1);
+    expect(tubeLevel(3.77, last)).toBe(0);
+    // the whole bank is lit by the time the camera arrives at Stack
+    expect(tubeLevel(4, last)).toBe(1);
+  });
+  it("hangs one tube per skill group in a ladder that clears the floor", () => {
+    expect(TUBES).toHaveLength(7);
+    TUBES.forEach((tube, i) => {
+      expect(tube.index).toBe(i);
+      if (i > 0) expect(TUBES[i - 1].y - tube.y).toBeCloseTo(TUBE.dropPerTube, 9);
+    });
+    expect(TUBES.at(-1)!.y).toBeGreaterThan(1);
   });
   it("is deterministic in t", () => {
     expect(tubeLevel(3.65, 0)).toBe(tubeLevel(3.65, 0));
@@ -184,14 +194,19 @@ describe("smoothstep", () => {
 
 describe("initialSpotZ / fogDensity / doorVolumeLevel", () => {
   it("holds the follow spot on each initial at the sub-stops and slides between them", () => {
+    const zs = INITIALS.zs;
+    expect(zs).toEqual([-24, -29, -34, -39]);
     expect(initialSpotZ(0)).toBe(-24);
     expect(initialSpotZ(3)).toBe(-24);
-    expect(initialSpotZ(3.333)).toBeCloseTo(-30, 5);
-    expect(initialSpotZ(3.667)).toBeCloseTo(-36, 5);
-    expect(initialSpotZ(4)).toBe(-36);
-    const mid = initialSpotZ(3.167);
-    expect(mid).toBeLessThan(-24);
-    expect(mid).toBeGreaterThan(-30);
+    expect(initialSpotZ(3.25)).toBeCloseTo(-29, 9);
+    expect(initialSpotZ(3.5)).toBeCloseTo(-34, 9);
+    expect(initialSpotZ(3.75)).toBeCloseTo(-39, 9);
+    expect(initialSpotZ(4)).toBe(-39);
+    // still on an initial a little either side of its stop, between two initials half-way across
+    expect(initialSpotZ(3.23)).toBeCloseTo(-29, 9);
+    expect(initialSpotZ(3.27)).toBeCloseTo(-29, 9);
+    expect(initialSpotZ(3.125)).toBeCloseTo(-26.5, 9);
+    expect(initialSpotZ(3.6, [-10, -20])).toBe(-20);
   });
   it("thins the haze only once the camera passes the door", () => {
     expect(fogDensity(0)).toBeCloseTo(0.045);

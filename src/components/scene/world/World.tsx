@@ -2,7 +2,7 @@
 
 /**
  * The hall (docs/DESIGN.md §3): wet floor, black walls and ceiling (one merged mesh with openings for the bays and
- * the door), the hero rail at y 5.2, the beacon mast, the two Experience bays, the five Stack tubes and the far door.
+ * the door), the hero rail at y 5.2, the beacon mast, the two Experience bays, the seven Stack tubes and the far door.
  * Everything static is merged by material; the world reads `sceneState.t` in useFrame only. Pass U2's
  * `createFloorMaterial()` as `floorMaterial` to replace the default wet-concrete stand-in.
  */
@@ -62,7 +62,7 @@ export function World({ cfg, floorMaterial, details = true }: WorldProps) {
         box(RAIL.halfWidth * 2 + 0.1, 0.03, RAIL.depth + 0.12, [0, RAIL.y - RAIL.section / 2, RAIL.z]),
         box(0.06, HALL.height - RAIL.y, 0.06, [-RAIL.hangerX, (HALL.height + RAIL.y) / 2, RAIL.z]),
         box(0.06, HALL.height - RAIL.y, 0.06, [RAIL.hangerX, (HALL.height + RAIL.y) / 2, RAIL.z]),
-        // short beams the project initials hang from (U3 Initials at x 2.6, z −24 / −30 / −36), each on one hanger
+        // short beams the project initials hang from (U3 Initials at x 2.6, z −24 / −29 / −34 / −39), each on one hanger
         ...INITIALS.zs.flatMap((z) => [
           box(1.8, RAIL.section, 0.5, [INITIALS.x, RAIL.y, z]),
           box(0.06, HALL.height - RAIL.y, 0.06, [INITIALS.x, (HALL.height + RAIL.y) / 2, z]),

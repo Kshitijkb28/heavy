@@ -6,8 +6,9 @@ import styles from "./sections.module.css";
 import { NewTab } from "./NewTab";
 
 /**
- * t = 3 … 3.99. Three stops, one per project, each a full viewport (`[data-project-stop]`) so the sub-stops 3.0 / 3.33
- * / 3.66 land on each card; the iron initials Y, R, S hang in the right half on desktop and above the cards on phones.
+ * t = 3 … 3.99. Four stops, one per project, each a full viewport (`[data-project-stop]`) so the sub-stops 3.0 / 3.25
+ * / 3.5 / 3.75 land on each card; the iron initials F, Y, R, S hang in the right half on desktop and above the cards on
+ * phones.
  */
 export function Projects() {
   return (
@@ -23,7 +24,7 @@ export function Projects() {
             <article id={`project-${project.id}`} className={clsx("card", styles.project)} data-project={project.id} data-initial={project.initial}>
               <p className={clsx("mono", styles.projectTop)}>
                 <span>{project.index}</span>
-                <span>{project.period}</span>
+                <span>{project.context}</span>
               </p>
               <h3 className={clsx("hold", styles.projectName)} data-reveal="">
                 {project.name}
@@ -47,7 +48,7 @@ export function Projects() {
                 ))}
               </ul>
               <a href={project.href} className={clsx("btn btn--ghost", styles.visit)} {...EXTERNAL}>
-                {visitLabel(project.domain)}
+                {project.linkLabel ?? visitLabel(project.domain)}
                 <span aria-hidden="true" className={styles.arrow}>
                   ↗
                 </span>

@@ -4,9 +4,9 @@ import { EXTERNAL, splitOnce } from "./content";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./sections.module.css";
 
-/** t = 1. Summary, the Now line (company linked in place), facts 2×2 and stats; right 55 % on desktop, under the lamp on phones. */
+/** t = 1. Summary, the Latest line (company linked in place), facts 2×2 and stats; right 55 % on desktop, under the lamp on phones. */
 export function About() {
-  const now = splitOnce(profile.nowLine, profile.now.company);
+  const now = splitOnce(profile.latestLine, profile.latest.company);
   return (
     <section id="about" data-section="about" aria-labelledby="about-title" className={clsx("section", styles.about, styles.split)}>
       <div className={clsx("ink-well", styles.colLeft, styles.aboutCol)}>
@@ -19,19 +19,19 @@ export function About() {
           ))}
         </div>
         <p className={styles.now}>
-          <span className={clsx("mono", styles.nowLabel)}>{profile.now.label}</span>
+          <span className={clsx("mono", styles.nowLabel)}>{profile.latest.label}</span>
           <span className="hold" data-reveal="">
             {now ? (
               <>
                 {now[0]}
                 {/* inside a verbatim résumé sentence: the new-tab note is a description, not extra words in the sentence */}
-                <a href={profile.now.href} className={styles.link} {...EXTERNAL} aria-describedby="about-now-newtab">
+                <a href={profile.latest.href} className={styles.link} {...EXTERNAL} aria-describedby="about-now-newtab">
                   {now[1]}
                 </a>
                 {now[2]}
               </>
             ) : (
-              profile.nowLine
+              profile.latestLine
             )}
           </span>
         </p>

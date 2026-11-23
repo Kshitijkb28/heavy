@@ -2,7 +2,7 @@
 
 *Everything here has weight.* The name is cast in iron and hung on chains inside one black soundstage. You can grab,
 swing, throw and snap the letters (real rigid-body physics); the whole site is one camera dolly through the stage, from
-the rig where the name hangs, past a hanging lamp, two lit bays, three hanging initials, a wall of tubes and a door with
+the rig where the name hangs, past a hanging lamp, two lit bays, four hanging initials, a wall of tubes and a door with
 light pouring in, to a look back at the lit name. Two colours of light in a black world: cold mercury from above and a
 red beacon that sweeps the iron, the floor and the page.
 

@@ -53,11 +53,11 @@ export interface TubeDef {
   y: number;
   z: number;
 }
-/** Stack: five fluorescent tubes stacked on the right wall at z −44, one per skill group (top = Languages). */
-export const TUBE = { x: HALL.xMax - 0.14, length: 2.4, radius: 0.035, dropPerTube: 0.62, topY: 4.1, z: -44 } as const;
-/** a ladder on the right wall: one tube per skill group, top = Languages, each level with its DOM row (DESIGN.md §3) */
-export const TUBES: readonly TubeDef[] = [0, 1, 2, 3, 4].map((index) => ({ index, y: TUBE.topY - TUBE.dropPerTube * index, z: TUBE.z }));
-/** The tubes flicker on in order while `t` runs 3.6 → 4.4 (DESIGN.md §3). */
+/** Stack: seven fluorescent tubes stacked on the right wall at z −44, one per skill group (top = Languages). */
+export const TUBE = { x: HALL.xMax - 0.14, length: 2.4, radius: 0.035, count: 7, dropPerTube: 0.34, topY: 4.0, z: -44 } as const;
+/** a ladder on the right wall: one tube per skill group, top = Languages, beside the DOM rows as their index (DESIGN.md §3) */
+export const TUBES: readonly TubeDef[] = Array.from({ length: TUBE.count }, (_, index) => ({ index, y: TUBE.topY - TUBE.dropPerTube * index, z: TUBE.z }));
+/** The tubes flicker on in order while `t` runs 3.45 → 3.95, so the bank is lit when the camera arrives at t 4. */
 export const TUBE_WINDOW = { start: 3.45, end: 3.95 } as const;
 
 /** Education / Contact: the 3.2 m door in the far wall, ajar; it swings open as the camera pushes through (t 5.15 → 5.9). */
@@ -71,8 +71,11 @@ export const CONES = {
   initial: { apex: [2.6, 6.8, 0.9] as Vec3, aim: [2.6, -0.3, 1.2] as Vec3, radius: 1.3, intensity: 0.05 },
 } as const;
 
-/** Projects: one cold follow spot steps along the three initials (z −24 / −30 / −36) with the sub-stops of t 3 → 4. */
-export const INITIALS = { x: 2.6, zs: [-24, -30, -36] as const, y: 2.6, spot: { x: 2.6, y: 6.8, zOffset: 0.9, intensity: 760, angle: 0.36, penumbra: 0.6 }, live: [2.6, 3.95] as const } as const;
+/**
+ * Projects: the four initials F / Y / R / S hang at x 2.6, z −24 / −29 / −34 / −39 (U3 `Initials` reads `zs`, one per
+ * project in résumé order); one cold follow spot steps along them with the sub-stops of t 3 → 4.
+ */
+export const INITIALS = { x: 2.6, zs: [-24, -29, -34, -39] as const, y: 2.6, spot: { x: 2.6, y: 6.8, zOffset: 0.9, intensity: 760, angle: 0.36, penumbra: 0.6 }, live: [2.6, 3.95] as const } as const;
 
 /** Scene haze: FogExp2 density thins as the camera passes the door so the hall reads far and small from Contact. */
 export const HAZE = { inside: 0.045, outside: 0.016, swing: [5.2, 6.0] as const } as const;

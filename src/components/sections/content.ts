@@ -7,7 +7,7 @@ export function splitOnce(text: string, needle: string): [string, string, string
   return [text.slice(0, i), needle, text.slice(i + needle.length)];
 }
 
-/** "Kshitijbhardwajkb28@gmail.com" → { local: "Kshitijbhardwajkb28", domain: "gmail.com" } (a `<wbr>` goes between). */
+/** "kshitijbhardwajkb28@gmail.com" → { local: "kshitijbhardwajkb28", domain: "gmail.com" } (a `<wbr>` goes between). */
 export function splitEmail(email: string): { local: string; domain: string } {
   const at = email.lastIndexOf("@");
   if (at <= 0) return { local: email, domain: "" };

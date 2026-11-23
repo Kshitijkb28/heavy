@@ -4,9 +4,9 @@ import { SectionHeading } from "./SectionHeading";
 import styles from "./sections.module.css";
 
 /**
- * t = 4. Five rows, one per skill group (17 chips; JavaScript twice, as on the résumé). Each row is
- * `li[data-row-index="0…4"]` inside `[data-stack-rows]`; on desktop the rows share the column height evenly so U4's
- * five tubes can sit level with them (row i's centre ≈ (i + 0.5) / 5 of the list height).
+ * t = 4. Seven rows, one per skill group (39 chips, each skill once, as on the résumé). Each row is
+ * `li[data-row-index="0…6"]` inside `[data-stack-rows]`; U4's ladder of seven tubes on the right wall has one tube per
+ * row, top = Languages (the rows outgrow one viewport, so the ladder stands beside them rather than level with each).
  */
 export function Stack() {
   return (

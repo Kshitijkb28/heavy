@@ -1,14 +1,15 @@
 /**
  * Single source of truth for all portfolio content.
- * Every string here comes from Kshitij-Bhardwaj-Resume_V4.pdf (wording lightly polished, nothing invented).
+ * Every string here comes from Kshitij_Bhardwaj_Resume.pdf (November 2026, served as public/Kshitij-Bhardwaj-Resume.pdf);
+ * wording lightly polished, nothing invented.
  */
 
 export const SITE = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kshitijkb28.github.io",
   name: "Kshitij Bhardwaj",
-  title: "Kshitij Bhardwaj — Full Stack Developer",
+  title: "Kshitij Bhardwaj — Software Engineer",
   description:
-    "Full Stack Developer in Gurugram, India with three years of hands-on experience across PHP, Python, JavaScript, React, Laravel, Node.js, FastAPI and Flask — now building the backends, evaluation pipelines and internal tools behind AI-powered applications at Ethara AI.",
+    "Software engineer in Gurugram, India with 3+ years of experience building production web applications and APIs with Python (FastAPI, Flask), PHP (Laravel) and Node.js — most recently building RL environments and rubric-based evaluations for AI coding agents at Ethara AI.",
   year: 2026,
 } as const;
 
@@ -17,25 +18,25 @@ export const profile = {
   firstName: "Kshitij",
   lastName: "Bhardwaj",
   initials: "KB",
-  role: "Full Stack Developer",
+  role: "Software Engineer",
   city: "Gurugram",
   location: "Gurugram, India",
   timezone: "Asia/Kolkata",
-  email: "Kshitijbhardwajkb28@gmail.com",
-  phone: "9729916844",
-  /** +91 inferred from the Gurugram, India location on the resume. */
+  email: "kshitijbhardwajkb28@gmail.com",
+  phone: "+91 97299 16844",
   phoneHref: "tel:+919729916844",
   yearsExperience: 3,
-  eyebrow: "Full Stack Developer · Gurugram, India",
-  hook: "Three years shipping full-stack products — now building the backends, evaluation pipelines and internal tools behind AI-powered applications at Ethara AI.",
+  eyebrow: "Software Engineer · Gurugram, India",
+  hook: "3+ years shipping production web apps and APIs — most recently building RL environments and rubric-based evaluations for AI coding agents at Ethara AI.",
   summary: [
-    "Dedicated, results-oriented full-stack web developer with three years of hands-on experience, an entrepreneurial mindset and a strong professional aptitude in computer science.",
-    "Analytical, innovative and goal-driven, I deliver high-quality solutions and give clients a never-before experience.",
+    "Software engineer with 3+ years of experience building production web applications and APIs with Python (FastAPI, Flask), PHP (Laravel) and Node.js.",
+    "I also handle Linux server setup and deployment — configuring Apache/Nginx, PHP and Node.js environments and shipping projects with security, monitoring and performance tuning.",
   ],
-  nowLine:
-    "Today at Ethara AI I build Python backends for AI-powered products and contribute to LLM post-training — dataset preparation, evaluation pipelines and response-quality work.",
-  now: {
-    label: "Now",
+  /** The most recent role, in the past tense like the résumé (Ethara AI, Jan – Nov 2026); the company is linked in place. */
+  latestLine:
+    "Most recently at Ethara AI I worked on LLM post-training: building RL environments that tested AI coding agents on real-world software tasks, and grading their solutions against task-specific rubrics.",
+  latest: {
+    label: "Latest",
     role: "Software Engineer",
     company: "Ethara AI",
     href: "https://www.ethara.ai/",
@@ -58,17 +59,25 @@ export interface SkillGroup {
   id: string;
   label: string;
   items: string[];
-  /** index 0 = top of the hero tower (tangerine) … 4 = bottom (mint) */
-  rampIndex: number;
 }
 
-/** Exactly the five groups on the resume, top → bottom of the "stack". */
+/** Exactly the seven groups on the résumé, top → bottom of the "stack" (one fluorescent tube each on the right wall). */
 export const skills: SkillGroup[] = [
-  { id: "languages", label: "Languages", items: ["PHP", "Python", "JavaScript", "C++"], rampIndex: 0 },
-  { id: "frontend", label: "Frontend", items: ["HTML", "CSS", "Bootstrap", "JavaScript", "React"], rampIndex: 1 },
-  { id: "backend", label: "Backend", items: ["Laravel", "Node.js", "FastAPI", "Flask"], rampIndex: 2 },
-  { id: "database", label: "Database", items: ["MySQL", "MongoDB", "PostgreSQL"], rampIndex: 3 },
-  { id: "cloud", label: "Cloud", items: ["AWS S3"], rampIndex: 4 },
+  { id: "languages", label: "Languages", items: ["Python", "PHP", "JavaScript", "TypeScript", "Rust", "SQL"] },
+  {
+    id: "backend",
+    label: "Backend",
+    items: ["FastAPI", "Flask", "Laravel", "Node.js", "Axum", "REST APIs", "WebSockets", "OAuth2", "Background Jobs"],
+  },
+  { id: "frontend", label: "Frontend & Mobile", items: ["React", "React Native (Expo)", "HTML5", "CSS3", "Bootstrap"] },
+  { id: "data", label: "Databases & Search", items: ["PostgreSQL", "MySQL", "MariaDB", "MongoDB", "Meilisearch"] },
+  {
+    id: "ai",
+    label: "AI / LLM",
+    items: ["LLM Evaluation", "RL Environments", "Rubric-based Grading", "Prompt Engineering", "LLM Integration"],
+  },
+  { id: "devops", label: "DevOps & Cloud", items: ["Linux Server Administration", "Nginx", "Apache", "AWS S3", "Git", "GitHub"] },
+  { id: "integrations", label: "Integrations", items: ["Twilio", "Ragic", "CKEditor"] },
 ];
 
 export const allSkills: string[] = Array.from(new Set(skills.flatMap((g) => g.items)));
@@ -95,17 +104,16 @@ export const experience: Experience[] = [
     href: "https://www.ethara.ai/",
     location: "Gurugram",
     role: "Software Engineer",
-    period: "Jan 2026 – Present",
+    period: "Jan 2026 – Nov 2026",
     start: "2026-01",
-    end: "Present",
+    end: "2026-11",
     bullets: [
-      "Building APIs and backend systems using Python (FastAPI / Flask) for AI-powered applications.",
-      "Contributing to LLM post-training workflows — dataset preparation, evaluation pipelines and response-quality improvement.",
-      "Developing internal tools to support AI model evaluation and prompt optimisation.",
-      "Integrating LLM capabilities into products for intelligent automation and enhanced user experiences.",
-      "Collaborating with cross-functional teams to improve AI system performance and reliability.",
+      "Developed reinforcement-learning (RL) environments that tested LLM coding agents on 4 types of real-world software tasks: resolving pull requests, bug fixing, code comprehension and cross-language code migration.",
+      "Evaluated model solutions against task-specific rubrics for correctness, code quality and requirement coverage, producing consistent scores used to measure and improve model performance.",
+      "Contributed to LLM post-training: dataset preparation, evaluation pipelines and response-quality improvement.",
+      "Built Python (FastAPI, Flask) APIs and backend services that integrate LLMs into AI-powered applications, plus internal tools for model evaluation and prompt optimization.",
     ],
-    tags: ["Python", "FastAPI", "Flask", "LLMs"],
+    tags: ["Python", "FastAPI", "Flask", "LLM Evaluation", "RL Environments"],
   },
   {
     id: "mind2web",
@@ -118,11 +126,10 @@ export const experience: Experience[] = [
     start: "2023-08",
     end: "2025-10",
     bullets: [
-      "Configured and deployed projects on servers, ensuring smooth setup and optimal performance.",
-      "Enhanced platform scalability and performance by fixing critical bugs and optimising backend code.",
-      "Set up Linux-based servers, configured environments (Apache/Nginx, PHP, Node.js) and deployed multiple projects with proper security, monitoring and performance optimisation.",
+      "Delivered features and fixed critical production bugs across 3 client platforms (Yot E-commerce, Remodely, Service Points), spanning backend APIs, databases, background jobs and front-end UI.",
+      "Set up and administered Linux servers, configured Apache/Nginx, PHP and Node.js environments, and deployed multiple projects with security, monitoring and performance tuning.",
     ],
-    tags: ["Linux", "Nginx", "Apache", "PHP", "Node.js"],
+    tags: ["PHP", "Laravel", "Node.js", "Linux", "Nginx", "Apache"],
   },
 ];
 
@@ -130,69 +137,79 @@ export interface Project {
   id: string;
   index: string;
   name: string;
-  /** Giant letter used for the generative card artwork. */
+  /** The iron initial that hangs beside the card; one per project, hung down the hall in this order. */
   initial: string;
   href: string;
+  /** The link label printed on the résumé. */
   domain: string;
-  period: string;
+  /** Button text when "Visit {domain}" would not read well (an app-store link). */
+  linkLabel?: string;
+  /** Short context for the card's top line (the résumé gives no project dates). */
+  context: string;
   blurb: string;
   bullets: string[];
   tags: string[];
-  /** Card skin: alternates for rhythm. */
-  skin: "surface" | "tangerine" | "mint";
 }
 
 export const projects: Project[] = [
   {
-    id: "yot",
+    id: "flatfit",
     index: "01",
-    name: "Yot Ecommerce",
+    name: "FlatFit",
+    initial: "F",
+    href: "https://play.google.com/store/apps/details?id=com.napnix.flatfit",
+    domain: "Google Play",
+    linkLabel: "View on Google Play",
+    context: "Mobile app",
+    blurb: "A live flatmate-matching app: the History tab, end to end — from a Rust (Axum) API to the React Native screen.",
+    bullets: [
+      "Built the full-stack History tab in a live flatmate-matching app, showing every profile a user liked or passed.",
+      "Added a paginated Rust (Axum) API endpoint that flags matches, filters out blocked, hidden and inactive profiles, and never reveals who passed on the user.",
+      "Built the React Native screen with day grouping, match labels, tap-to-chat and a “Like instead” action for passes.",
+    ],
+    tags: ["Rust", "Axum", "sqlx", "MariaDB", "React Native (Expo)", "TypeScript"],
+  },
+  {
+    id: "yot",
+    index: "02",
+    name: "Yot E-commerce",
     initial: "Y",
     href: "https://fuse.systems",
     domain: "fuse.systems",
-    period: "Jan 2025 – Oct 2025",
+    context: "Mind2web client",
     blurb: "Search, workflows, notifications and product management for an e-commerce platform.",
     bullets: [
-      "Improved search, workflows and notifications using Meilisearch, Ragic DB and Twilio, plus product-management features with secure OAuth2 authentication.",
-      "Created background jobs that fetch data from third-party suppliers and automatically update product information.",
-      "Implemented PostgreSQL queries to retrieve and display all screen-listing data.",
+      "Improved product search, workflows and notifications by integrating Meilisearch, Ragic DB and Twilio; built product-management features secured with OAuth2 authentication.",
+      "Built background jobs that fetch data from third-party suppliers and automatically update product information.",
     ],
-    tags: ["Meilisearch", "Ragic DB", "Twilio", "OAuth2", "PostgreSQL"],
-    skin: "surface",
+    tags: ["PostgreSQL", "Meilisearch", "Twilio", "Ragic", "OAuth2"],
   },
   {
     id: "remodely",
-    index: "02",
+    index: "03",
     name: "Remodely",
     initial: "R",
     href: "https://remodely.com",
     domain: "remodely.com",
-    period: "Oct 2024 – Dec 2025",
-    blurb: "Service booking and dashboard modules, plus a flow to design bathrooms and interiors.",
-    bullets: [
-      "Built the service booking and dashboard modules.",
-      "Created a flow to design bathrooms and interiors.",
-    ],
-    tags: ["Booking", "Dashboards", "Design flow"],
-    skin: "tangerine",
+    context: "Mind2web client",
+    blurb: "Service booking, dashboards and a customer design flow for bathrooms and interiors.",
+    bullets: ["Built service-booking and dashboard modules, and a flow that lets customers design bathrooms and interiors."],
+    tags: ["Laravel", "MySQL", "PHP"],
   },
   {
     id: "servicepoints",
-    index: "03",
+    index: "04",
     name: "Service Points",
     initial: "S",
     href: "https://app.servicepoints.nl",
     domain: "app.servicepoints.nl",
-    period: "Oct 2023 – Oct 2024",
+    context: "Mind2web client",
     blurb: "Chatbot flows, real-time chat and performance charts.",
     bullets: [
-      "Built and integrated chatbot functionality, including custom conversational flows using prompt engineering.",
-      "Developed and enhanced real-time chat features using WebSockets and CKEditor in Node.js.",
-      "Resolved multiple front-end design and UI issues to enhance visual consistency and usability.",
-      "Developed performance charts showing 7-day page-load trends by retrieving response times with automated cURL-based requests.",
+      "Built chatbot flows using prompt engineering, plus real-time chat with WebSockets and CKEditor in Node.js.",
+      "Built charts showing 7-day page-load trends from response times collected via automated cURL requests.",
     ],
-    tags: ["Node.js", "WebSockets", "CKEditor", "Prompt engineering", "cURL"],
-    skin: "mint",
+    tags: ["Node.js", "WebSockets", "CKEditor", "Prompt Engineering"],
   },
 ];
 
@@ -215,30 +232,23 @@ export const education: Education[] = [
     field: "Computer Science",
     score: "67.4%",
     scoreValue: 67.4,
-    period: "Jul 2019 – Jun 2023",
-  },
-  {
-    id: "hvp",
-    school: "Hindu Vidya Peeth",
-    degree: "12th",
-    field: "Science",
-    score: "64%",
-    scoreValue: 64,
-    period: "Mar 2018 – Mar 2019",
+    period: "2019 – 2023",
   },
 ];
 
+const companies = Array.from(new Set(experience.map((job) => job.company)));
+
 export const facts = [
-  { label: "Experience", value: "3 years" },
+  { label: "Experience", value: "3+ years" },
   { label: "Based in", value: "Gurugram, India" },
   { label: "Degree", value: "B.Tech, Computer Science" },
-  { label: "Now", value: "Software Engineer, Ethara AI" },
+  { label: "Focus", value: "Full-stack & AI/LLM evaluation" },
 ] as const;
 
 export const stats = [
-  { value: 3, suffix: " yrs", label: "Hands-on experience" },
-  { value: 2, suffix: "", label: "Companies", caption: "Ethara AI · Mind2web LLP" },
-  { value: 3, suffix: "", label: "Products", caption: "Yot Ecommerce · Remodely · Service Points" },
+  { value: 3, suffix: "+ yrs", label: "Hands-on experience" },
+  { value: companies.length, suffix: "", label: "Companies", caption: companies.join(" · ") },
+  { value: projects.length, suffix: "", label: "Products", caption: projects.map((p) => p.name).join(" · ") },
 ] as const;
 
 export interface SectionMeta {
@@ -252,9 +262,9 @@ export interface SectionMeta {
 
 export const sections: SectionMeta[] = [
   { id: "about", index: "01", label: "About", title: ["Full stack", "by trade."] },
-  { id: "experience", index: "02", label: "Experience", title: ["Where I have", "shipped."], annotation: "2 roles · 2023 — present" },
-  { id: "projects", index: "03", label: "Projects", title: ["Selected", "work."], annotation: "3 products · 2023 — 2025" },
-  { id: "stack", index: "04", label: "Stack", title: ["Tools I", "reach for."], annotation: "17 tools · 5 layers" },
+  { id: "experience", index: "02", label: "Experience", title: ["Where I have", "shipped."], annotation: `${experience.length} roles · 2023 — 2026` },
+  { id: "projects", index: "03", label: "Projects", title: ["Selected", "work."], annotation: `${projects.length} products · web & mobile` },
+  { id: "stack", index: "04", label: "Stack", title: ["Tools I", "reach for."], annotation: `${allSkills.length} skills · ${skills.length} groups` },
   { id: "education", index: "05", label: "Education", title: ["Where it", "started."] },
   { id: "contact", index: "06", label: "Contact", title: ["Let's build", "something."] },
 ];

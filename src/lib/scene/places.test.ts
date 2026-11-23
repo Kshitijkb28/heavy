@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { Vector3 } from "three";
 import { getGlyph, parseTypeface } from "@/components/scene/letters/glyphs";
 import { fitScale, layoutName, quantiseAspect, REF_ASPECT } from "@/components/scene/physics/layout-fallback";
+import { INITIALS, TUBE, TUBES } from "@/components/scene/world/layout";
 import { NAME_ROWS } from "@/data/derived";
+import { projects, skills } from "@/data/resume";
 import { SECTION_ORDER, type Aspect, type Keyframe } from "@/lib/contracts";
 import { HERO_FIT, projectToNdc } from "./frame";
 import { FRAMING, NOMINAL_ASPECT, PROJECT_STOPS, WORLD, buildKeyframes, buildPath, createPathSample, heroDistance, heroGeometry, heroVisibleWidth, keyframes, keyframesFor, pathFor, samplePath, type HeroBox } from "./places";
@@ -62,12 +64,23 @@ describe("places: keyframe tables", () => {
       };
       check(0, WORLD.name.centre, kind === "landscape" ? heroGeometry(aspect).ndc : F.hero);
       check(1, WORLD.lamp, F.about);
-      check(PROJECT_STOPS[0], WORLD.initials.yot, F.project);
-      check(PROJECT_STOPS[1], WORLD.initials.remodely, F.project);
-      check(PROJECT_STOPS[2], WORLD.initials.servicepoints, F.project);
+      WORLD.initials.forEach((initial, i) => check(PROJECT_STOPS[i], initial, F.project));
       check(4, WORLD.tubeWall, F.stack);
       check(5, WORLD.door, F.education);
     }
+  });
+
+  it("stops once per project, at the initials the world hangs and the tube ladder it builds", () => {
+    expect(WORLD.initials).toHaveLength(projects.length);
+    expect(PROJECT_STOPS).toEqual(projects.map((_, i) => 3 + i / projects.length));
+    WORLD.initials.forEach((p, i) => {
+      expect(p[0]).toBe(INITIALS.x);
+      expect(p[2]).toBe(INITIALS.zs[i]);
+    });
+    expect(INITIALS.zs).toHaveLength(projects.length);
+    expect(TUBES).toHaveLength(skills.length);
+    expect(WORLD.tubeWall[1]).toBeCloseTo((TUBES[0].y + TUBES.at(-1)!.y) / 2, 9);
+    expect(WORLD.tubeWall[2]).toBe(TUBE.z);
   });
 
   it("fits the name block to exactly 72 % of a landscape viewport at the hero stop", () => {
@@ -266,7 +279,8 @@ describe("places: spline", () => {
       maxSpeed = Math.max(maxSpeed, b.position.distanceTo(a.position) / 0.001);
       a.position.copy(b.position);
     }
-    // metres per unit of t: the fastest leg (S initial → the tube wall, 14 m in a third of a section) peaks near 50
+    // metres per unit of t: the fastest leg (S initial → the tube wall, ≈ 12 m in a quarter of a section, i.e. one
+    // scrolled viewport of the four-card Projects section) peaks near 62 on landscape and 70 on portrait
     expect(maxSpeed).toBeLessThan(80);
   });
 

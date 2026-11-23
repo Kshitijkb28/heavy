@@ -3,7 +3,7 @@ import { education } from "@/data/resume";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./sections.module.css";
 
-/** t = 5. Two rows: period, school, degree · field, score — text in the left half; the door at the far wall lights the right. */
+/** t = 5. One row per entry (the résumé lists one): period, school, degree · field, score — text in the left half; the door at the far wall lights the right. */
 export function Education() {
   return (
     <section id="education" data-section="education" aria-labelledby="education-title" className={clsx("section", styles.education, styles.split)}>

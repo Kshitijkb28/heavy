@@ -40,14 +40,14 @@ describe("sections DOM", () => {
       profile.eyebrow,
       profile.hook,
       ...profile.summary,
-      profile.nowLine,
+      profile.latestLine,
       profile.email,
       profile.phone,
       profile.location,
       ...facts.flatMap((f) => [f.label, f.value]),
       ...stats.flatMap((s) => [s.label, "caption" in s ? s.caption : ""]),
       ...experience.flatMap((j) => [j.index, j.company, j.role, j.location, j.period, ...j.bullets, ...j.tags]),
-      ...projects.flatMap((p) => [p.index, p.name, p.domain, p.period, p.blurb, ...p.bullets, ...p.tags]),
+      ...projects.flatMap((p) => [p.index, p.name, p.domain, p.linkLabel ?? "", p.context, p.blurb, ...p.bullets, ...p.tags]),
       ...skills.flatMap((g) => [g.label, ...g.items]),
       ...education.flatMap((e) => [e.school, e.degree, e.field, e.score, e.period]),
       ...sectionMeta.flatMap((s) => [s.index, s.label, s.title.join(" "), s.annotation ?? ""]),
@@ -57,17 +57,22 @@ describe("sections DOM", () => {
     for (const s of strings) expect(text, s).toContain(s);
   });
 
-  it("lists JavaScript twice in the stack and 17 chips in five indexed rows", () => {
+  it("lists every skill once: 39 chips in seven indexed rows", () => {
     const stack = slice("stack", "education");
-    expect(stack.match(/>JavaScript</g)).toHaveLength(2);
-    expect(stack.match(/class="chip"/g)).toHaveLength(17);
-    for (let i = 0; i < 5; i++) expect(stack).toContain(`data-row-index="${i}"`);
+    const chips = [...stack.matchAll(/<li class="chip">([^<]+)<\/li>/g)].map((m) => m[1]);
+    expect(chips).toHaveLength(39);
+    expect(new Set(chips).size).toBe(chips.length);
+    expect(stack.match(/>JavaScript</g)).toHaveLength(1);
+    for (let i = 0; i < 7; i++) expect(stack).toContain(`data-row-index="${i}"`);
+    expect(stack).not.toContain('data-row-index="7"');
     expect(stack).toContain("data-stack-rows");
   });
 
-  it("marks the three project stops and the hero band for the scene", () => {
-    for (let i = 0; i < 3; i++) expect(html).toContain(`data-project-stop="${i}"`);
+  it("marks the four project stops and the hero band for the scene", () => {
+    for (let i = 0; i < 4; i++) expect(html).toContain(`data-project-stop="${i}"`);
+    expect(html).not.toContain('data-project-stop="4"');
     for (const p of projects) expect(html).toContain(`data-project="${p.id}" data-initial="${p.initial}"`);
+    expect(projects.map((p) => p.initial).join("")).toBe("FYRS");
     expect(html).toContain("data-hero-band");
   });
 
@@ -83,7 +88,7 @@ describe("sections DOM", () => {
       links.linkedin.href,
       links.github.href,
       links.site.href,
-      profile.now.href,
+      profile.latest.href,
       ...experience.map((j) => j.href),
       ...projects.map((p) => p.href),
       `mailto:${profile.email}`,

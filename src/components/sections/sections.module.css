@@ -609,7 +609,7 @@ a:focus-visible > .arrow {
   }
 }
 @media (width >= 64rem) {
-  /* even rows so the five tubes can sit level with them */
+  /* even rows, one per tube in the ladder on the right wall (seven groups) */
   .rows {
     grid-auto-rows: minmax(104px, auto);
   }

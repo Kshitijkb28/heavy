@@ -1,19 +1,21 @@
 "use client";
 
 /**
- * The three iron project initials Y / R / S hanging beside their projects at z −24 / −30 / −36 (DESIGN.md §3),
- * the same hang system as the name; each is its own registry group (the project id) so `pushAll(m, "yot")` works.
+ * The four iron project initials F / Y / R / S hanging beside their projects at z −24 / −29 / −34 / −39 (DESIGN.md §3;
+ * the beams, the follow spot and this list all read `INITIALS` in the world layout), the same hang system as the name;
+ * each is its own registry group (the project id) so `pushAll(m, "yot")` works.
  */
 import { useMemo } from "react";
 import { projects } from "@/data/resume";
 import { TIER_CONFIGS } from "@/lib/contracts";
 import { useUI } from "@/store/ui";
+import { INITIALS } from "@/components/scene/world/layout";
 import { HangSystem } from "./HangSystem";
 import { layoutWord, useGlyphWarmup, type LetterSlot } from "./letters-bridge";
 
-export const INITIAL_X = 2.6;
+export const INITIAL_X = INITIALS.x;
 export const INITIAL_Y = 2.5;
-export const INITIAL_Z: readonly number[] = [-24, -30, -36];
+export const INITIAL_Z: readonly number[] = INITIALS.zs;
 export const INITIAL_SCALE = 2.2;
 export const INITIAL_MASS = 18;
 
@@ -37,7 +39,7 @@ export function Initials({ curveSegments: curveSegmentsProp, reflections, anisot
     () =>
       ready
         ? projects.map((p, i): LetterSlot[] => {
-            const slot = layoutWord(p.initial, [INITIAL_X, INITIAL_Y, INITIAL_Z[i] ?? -24 - 6 * i], INITIAL_SCALE, curveSegments)[0];
+            const slot = layoutWord(p.initial, [INITIAL_X, INITIAL_Y, INITIAL_Z[i] ?? -24 - 5 * i], INITIAL_SCALE, curveSegments)[0];
             return [{ ...slot, id: initialId(p.id) }];
           })
         : null,
