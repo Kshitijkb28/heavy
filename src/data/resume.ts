@@ -157,9 +157,9 @@ export const projects: Project[] = [
     index: "01",
     name: "FlatFit",
     initial: "F",
-    href: "https://play.google.com/store/apps/details?id=com.napnix.flatfit",
-    domain: "Google Play",
-    linkLabel: "View on Google Play",
+    /* The résumé links the Play Store listing, which is not public yet (it 404s); the app's live site is linked instead. */
+    href: "https://flatfit.napnix.in",
+    domain: "flatfit.napnix.in",
     context: "Mobile app",
     blurb: "A live flatmate-matching app: the History tab, end to end — from a Rust (Axum) API to the React Native screen.",
     bullets: [
