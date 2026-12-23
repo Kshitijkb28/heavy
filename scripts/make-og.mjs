@@ -5,8 +5,9 @@
  *   public/og.png            1200 × 630   (metadata.openGraph / twitter images in src/app/layout.tsx)
  *   src/app/icon.png          512 × 512   (Next `icon` file convention → <link rel="icon">)
  *   src/app/apple-icon.png    180 × 180   (Next `apple-icon` file convention → apple-touch-icon)
- * The icons carry one iron initial. Text comes from src/data/resume.ts (Node strips the types natively); the Anton face from tools/fonts is embedded as a
- * data URI so no file:// font loading is involved. Re-run only when the name, the palette or the layout changes.
+ * The icons carry one iron initial. Text comes from src/data/content.json (the content the in-page editor commits; the
+ * deploy workflow re-runs `--only=og` so the share card follows edits); the Anton face from tools/fonts is embedded as a
+ * data URI so no file:// font loading is involved. `CHROME_PATH` overrides the system Chrome (CI: /usr/bin/google-chrome).
  *
  * Usage: node scripts/make-og.mjs [--only=og|icon|apple]   (npm run make:og)
  */
@@ -14,18 +15,12 @@ import { readFileSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { CHROME, GPU_ARGS } from "./verify/chrome.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length);
 
-// resume.ts is ESM in a typeless package: keep Node's one-off "reparsing as ES module" notice out of the build log.
-const printers = process.listeners("warning");
-process.removeAllListeners("warning");
-process.on("warning", (w) => {
-  if (w.code !== "MODULE_TYPELESS_PACKAGE_JSON") for (const p of printers) p(w);
-});
-const { profile, links } = await import("../src/data/resume.ts");
+const { profile, links } = JSON.parse(readFileSync(path.join(root, "src/data/content.json"), "utf8"));
 
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const font = readFileSync(path.join(root, "tools/fonts/Anton-Regular.ttf")).toString("base64");
@@ -44,10 +39,11 @@ const TARGETS = [
   ["apple", 180, 180, "src/app/apple-icon.png"],
 ].filter(([variant]) => !only || variant === only);
 
-const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--hide-scrollbars", "--font-render-hinting=none"] });
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: [...GPU_ARGS, "--hide-scrollbars", "--font-render-hinting=none"] });
 try {
   for (const [variant, width, height, out] of TARGETS) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    page.setDefaultTimeout(120_000); // a busy machine is not a failure
     await page.setContent(html.replace('data-variant="og"', `data-variant="${variant}"`), { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     const loaded = await page.evaluate(() => document.fonts.check('400 100px "Anton"'));

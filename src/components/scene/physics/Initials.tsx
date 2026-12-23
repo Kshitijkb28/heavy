@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * The four iron project initials F / Y / R / S hanging beside their projects at z −24 / −29 / −34 / −39 (DESIGN.md §3;
- * the beams, the follow spot and this list all read `INITIALS` in the world layout), the same hang system as the name;
- * each is its own registry group (the project id) so `pushAll(m, "yot")` works.
+ * The iron project initials, one per project, hanging beside their cards at `INITIALS.zs` (z −24 / −30 / −36 for three,
+ * DESIGN.md §3), the same hang system as the name; each is its own registry group (the project id) so
+ * `pushAll(m, projectId)` works.
  */
 import { useMemo } from "react";
 import { projects } from "@/data/resume";
 import { TIER_CONFIGS } from "@/lib/contracts";
-import { useUI } from "@/store/ui";
 import { INITIALS } from "@/components/scene/world/layout";
+import { useUI } from "@/store/ui";
 import { HangSystem } from "./HangSystem";
 import { layoutWord, useGlyphWarmup, type LetterSlot } from "./letters-bridge";
 

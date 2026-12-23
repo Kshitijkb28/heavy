@@ -3,6 +3,7 @@ import { Anton, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE, links, profile } from "@/data/resume";
 import { withBase } from "@/lib/base";
+import { jsonLd, postalAddress } from "@/lib/json-ld";
 import { Providers } from "@/components/providers/Providers";
 import { SkipLink } from "@/components/chrome/SkipLink";
 import { TopBar } from "@/components/chrome/TopBar";
@@ -22,21 +23,7 @@ export const metadata: Metadata = {
   applicationName: "Kshitij Bhardwaj",
   authors: [{ name: profile.name, url: SITE.url }],
   creator: profile.name,
-  keywords: [
-    "Kshitij Bhardwaj",
-    "Software Engineer",
-    "Full-Stack Developer",
-    "Gurugram",
-    "Python",
-    "FastAPI",
-    "Laravel",
-    "Node.js",
-    "React",
-    "React Native",
-    "Rust",
-    "LLM Evaluation",
-    "RL Environments",
-  ],
+  keywords: [...SITE.keywords],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -69,7 +56,9 @@ const personJsonLd = {
   jobTitle: profile.role,
   url: SITE.url,
   email: `mailto:${profile.email}`,
-  address: { "@type": "PostalAddress", addressLocality: profile.city, addressCountry: "IN" },
+  address: postalAddress(profile.city, profile.location),
+  // only a role that runs to the present is a current employer
+  ...(profile.latest.current ? { worksFor: { "@type": "Organization", name: profile.latest.company, ...(profile.latest.href ? { url: profile.latest.href } : {}) } } : {}),
   sameAs: [links.linkedin.href, links.github.href, SITE.url],
 };
 
@@ -87,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Stage />
           <Toast />
         </Providers>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(personJsonLd) }} />
       </body>
     </html>
   );

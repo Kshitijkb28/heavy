@@ -1,34 +1,38 @@
 import clsx from "clsx";
-import { facts, profile, stats } from "@/data/resume";
-import { EXTERNAL, splitOnce } from "./content";
+import type { ReactNode } from "react";
+import type { SiteView } from "@/data/view";
+import { EXTERNAL, holds } from "./content";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./sections.module.css";
 
-/** t = 1. Summary, the Latest line (company linked in place), facts 2×2 and stats; right 55 % on desktop, under the lamp on phones. */
-export function About() {
-  const now = splitOnce(profile.latestLine, profile.latest.company);
+/** t = 1. Summary, the Now / Latest line (company linked in place), facts 2×2 and stats; right 55 % on desktop, under the lamp on phones. */
+export function About({ view, reveal = true, action }: { view: SiteView; reveal?: boolean; action?: ReactNode }) {
+  const { profile } = view;
+  const { latest } = profile;
+  const line = view.about.latestParts;
+  const r = holds(reveal);
   return (
     <section id="about" data-section="about" aria-labelledby="about-title" className={clsx("section", styles.about, styles.split)}>
       <div className={clsx("ink-well", styles.colLeft, styles.aboutCol)}>
-        <SectionHeading id="about" />
+        <SectionHeading id="about" meta={view.sections.about} reveal={reveal} action={action} />
         <div className={styles.prose}>
-          {profile.summary.map((paragraph) => (
-            <p key={paragraph} className="hold" data-reveal="">
+          {profile.summary.map((paragraph, i) => (
+            <p key={i} className={r.cls} {...r.at()}>
               {paragraph}
             </p>
           ))}
         </div>
         <p className={styles.now}>
-          <span className={clsx("mono", styles.nowLabel)}>{profile.latest.label}</span>
-          <span className="hold" data-reveal="">
-            {now ? (
+          <span className={clsx("mono", styles.nowLabel)}>{latest.label}</span>
+          <span className={r.cls} {...r.at()}>
+            {line && latest.href ? (
               <>
-                {now[0]}
+                {line[0]}
                 {/* inside a verbatim résumé sentence: the new-tab note is a description, not extra words in the sentence */}
-                <a href={profile.latest.href} className={styles.link} {...EXTERNAL} aria-describedby="about-now-newtab">
-                  {now[1]}
+                <a href={latest.href} className={styles.link} {...EXTERNAL} aria-describedby="about-now-newtab">
+                  {line[1]}
                 </a>
-                {now[2]}
+                {line[2]}
               </>
             ) : (
               profile.latestLine
@@ -39,22 +43,22 @@ export function About() {
             Opens in a new tab
           </span>
         <dl className={styles.facts}>
-          {facts.map((fact) => (
-            <div key={fact.label} className={styles.fact}>
+          {view.facts.map((fact, i) => (
+            <div key={i} className={styles.fact}>
               <dt className={clsx("mono", styles.factLabel)}>{fact.label}</dt>
               <dd className={styles.factValue}>{fact.value}</dd>
             </div>
           ))}
         </dl>
         <ul className={styles.stats}>
-          {stats.map((stat) => (
+          {view.stats.map((stat) => (
             <li key={stat.label} className={styles.stat}>
               <span className={styles.statValue}>
                 {stat.value}
                 {stat.suffix ? <span className={styles.statSuffix}>{stat.suffix}</span> : null}
               </span>
               <span className={clsx("mono", styles.statLabel)}>{stat.label}</span>
-              {"caption" in stat ? <span className={styles.statCaption}>{stat.caption}</span> : null}
+              {stat.caption ? <span className={styles.statCaption}>{stat.caption}</span> : null}
             </li>
           ))}
         </ul>

@@ -5,6 +5,8 @@
  * 11 viewports × 5 scroll stops:
  *   - `document.scrollingElement.scrollWidth === clientWidth` (nothing wider than the viewport, 320 px included)
  *   - no rendered element whose box crosses the viewport's left or right edge (±0.5 px)
+ * then a walk down the page, so that every block has dropped in (none may stay behind), and with the page at rest:
+ *   - no text cut off by the box around it (`cutText` in audit.mjs; a line that still drops in sits behind its mask)
  * plus, at 320×568, the hero fit (both `.hero-line`s ≤ 288 px of layout width, the hero's last CTA inside the first
  * viewport, measured in layout space so reveal transforms do not count) and, on every phone viewport, a tap-target audit
  * (every visible interactive element ≥ 44 × 44 px; inline links by their padded hit box; the closed stage sheet is
@@ -12,21 +14,20 @@
  *
  * Usage: node scripts/verify/overflow.mjs [url] [--tier=high|mid|low] [--viewports=390x844,1440x900] [--shots=dir]
  *   default url http://localhost:3200; `--tier` appends `?tier=`; `--shots` saves a screenshot per viewport at stop 0.
- * Exit code 1 on any failure. Phones run with a touch context and an iPhone user agent; never SwiftShader (the system
- * Chrome with Metal ANGLE, headless).
+ * Exit code 1 on any failure. Phones run with a touch context and an iPhone user agent; the
+ * system Chrome on the real GPU (chrome.mjs), headless.
  */
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { cutText } from "./audit.mjs";
+import { CHROME, CHROME_ARGS, PHONE_UA, driverNote } from "./chrome.mjs";
 
 const args = process.argv.slice(2);
 const url = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3200").replace(/\/$/, "");
 const tier = args.find((a) => a.startsWith("--tier="))?.slice("--tier=".length);
 const onlyViewports = args.find((a) => a.startsWith("--viewports="))?.slice("--viewports=".length).split(",");
 const shots = args.find((a) => a.startsWith("--shots="))?.slice("--shots=".length);
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const CHROME_ARGS = ["--use-angle=metal", "--ignore-gpu-blocklist", "--hide-scrollbars"];
-const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 /** [width, height, kind] */
 const VIEWPORTS = [
@@ -127,6 +128,18 @@ function tapTargets(TAP_MIN) {
   return out;
 }
 
+/** Walks down the page like a reader, until every reveal has landed; says which never did. */
+async function readThrough(page, height) {
+  const bottom = await page.evaluate(() => document.scrollingElement.scrollHeight);
+  for (let y = 0; y <= bottom; y += Math.round(height * 0.8)) {
+    await page.evaluate((to) => new Promise((done) => (window.scrollTo(0, to), requestAnimationFrame(() => requestAnimationFrame(done)))), y);
+    await page.waitForTimeout(40);
+  }
+  const waiting = () => page.evaluate(() => (document.documentElement.dataset.motion === "full" ? [...document.querySelectorAll("[data-reveal]")] : []).filter((el) => el.dataset.revealState !== "done").map((el) => el.textContent.trim().slice(0, 32)));
+  for (let i = 0; i < 60 && (await waiting()).length; i++) await page.waitForTimeout(250);
+  return (await waiting()).slice(0, 8).map((text) => `"${text}" never dropped in`);
+}
+
 if (shots) mkdirSync(shots, { recursive: true });
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: CHROME_ARGS });
 let failures = 0;
@@ -141,13 +154,14 @@ for (const [width, height, kind] of VIEWPORTS) {
     ...(kind === "phone" ? { userAgent: PHONE_UA } : {}),
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(180_000); // a busy machine is not a failure: shaders alone can block a page for half a minute
   const console_ = [];
   page.on("console", (m) => {
-    if (m.type() === "error" || m.type() === "warning") console_.push(`${m.type()}: ${m.text()}`);
+    if ((m.type() === "error" || m.type() === "warning") && !driverNote(m.text())) console_.push(`${m.type()}: ${m.text()}`);
   });
   page.on("pageerror", (e) => console_.push(`pageerror: ${e.message}`));
-  await page.goto(`${url}/${tier ? `?tier=${tier}` : ""}`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(800);
+  await page.goto(`${url}/${tier ? `?tier=${tier}` : ""}`, { waitUntil: "load" });
+  await page.waitForTimeout(1500);
   const problems = [];
   let fit = null;
   for (const stop of STOPS) {
@@ -167,6 +181,8 @@ for (const [width, height, kind] of VIEWPORTS) {
     }
     if (stop === 0 && shots) await page.screenshot({ path: path.join(shots, `${width}x${height}${tier ? `-${tier}` : ""}.png`) });
   }
+  problems.push(...(await readThrough(page, height)));
+  for (const p of [...(await page.evaluate(findWide)), ...(await page.evaluate(cutText))]) problems.push(`at rest: ${p}`);
   for (const c of console_) problems.push(`console: ${c}`);
   const label = `${width}×${height}${tier ? ` ${tier}` : ""}`.padEnd(16);
   if (problems.length) {

@@ -170,11 +170,43 @@
   touch-action: pan-y pinch-zoom;
 }
 
-/* reveal holds (U7): exist only for JS users with motion on; a safety timer always lets content through */
-html[data-js][data-motion="full"] .hold {
+/* reveal holds (U7): exist only for JS users with motion on; a safety timer always lets content through. Never while
+   the in-page editor is open (`html[data-editing]`): what React re-renders there is shown as it is. */
+html[data-js][data-motion="full"]:not([data-editing]) .hold {
   opacity: 0;
   animation: hold-safety 1ms linear 3s forwards;
 }
+/* the in-page editor: its edit bar takes the top bar's place; below 64rem its buttons cover the bottom of the screen */
+html[data-editing] [data-topbar] {
+  display: none;
+}
+@media (width < 64rem) {
+  html[data-editing] body {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* from 64rem its form stands over the 3D half, beside the text. What uses the whole width makes room for it: the hero (the
+   iron name moves along, still centred under the role; no room for its push button), the contact, the footer and the
+   dolly track (DollyRail.module.css). Their big type shrinks with the column, so its lines break as they do on the page. */
+@media (width >= 64rem) {
+  html[data-editor-panel] {
+    --panel-w: min(440px, 38vw);
+    --t-hero: calc((100vw - var(--panel-w)) * 0.15);
+  }
+  html[data-editor-panel] :is([data-section="hero"], [data-section="contact"], [data-section="footer"]) {
+    padding-right: calc(var(--panel-w) + 32px);
+  }
+  html[data-editor-panel] .hero .push-button {
+    display: none;
+  }
+  html[data-editor-panel] .giant-email {
+    font-size: calc((100vw - var(--panel-w)) * 0.09);
+  }
+  html[data-editor-panel="hero"] .stage {
+    transform: translateX(calc(var(--panel-w) / -2));
+  }
+}
+
 @keyframes hold-safety {
   to {
     opacity: 1;
@@ -713,6 +745,16 @@ html[data-handoff="on"] .hero-name {
     background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
+  }
+  /* the gradient fills the box only, and these lines are set closer than the letters are tall: room below for "g", "@",
+     commas and cedillas, taken back by the margin so that nothing moves */
+  .section__title.section__title {
+    padding-bottom: 0.28em;
+    margin-bottom: -0.28em;
+  }
+  .giant-email.giant-email {
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
   }
 }
 

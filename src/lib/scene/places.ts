@@ -10,6 +10,8 @@
 import { Vector3 } from "three";
 import type { Aspect, Keyframe, KeyframeTable, Vec3 } from "@/lib/contracts";
 import { fitScale as rigScale, quantiseAspect } from "@/components/scene/physics/layout-fallback";
+import { INITIALS, TUBE, TUBE_CENTRE_Y } from "@/components/scene/world/layout";
+import { projects } from "@/data/resume";
 import { DEFAULT_FOV, HERO_FIT, fitDistanceBox, halfExtents, projectToNdc, solveTargetForNdc, visibleHeight } from "./frame";
 
 /**
@@ -17,6 +19,13 @@ import { DEFAULT_FOV, HERO_FIT, fitDistanceBox, halfExtents, projectToNdc, solve
  * (`sceneState.heroBox`): the DOM h1's box, extended down to the grab hint where the layout leaves a gap (phones).
  */
 export type HeroBox = readonly [number, number, number, number];
+
+/** One hanging project initial as the camera aims at it. */
+export interface InitialPlace {
+  /** the project id */
+  id: string;
+  position: Vec3;
+}
 
 /**
  * Where things stand in the hall (metres), as the camera assumes them. U2/U3/U4 place the real objects; if one moves,
@@ -51,21 +60,21 @@ export const WORLD = {
     [13.3, 2.55, -10],
     [13.3, 2.55, -16],
   ] as readonly Vec3[],
-  /** project initials F / Y / R / S on chains (U3 `Initials`, U4 `INITIALS`), in résumé order: one sub-stop each */
-  initials: [
-    [2.6, 2.5, -24],
-    [2.6, 2.5, -29],
-    [2.6, 2.5, -34],
-    [2.6, 2.5, -39],
-  ] as readonly Vec3[],
-  /** centre of the seven Stack tubes on the right wall (U4 `Tubes`: a ladder from y 4.0 down to 1.96 at z −44) */
-  tubeWall: [11.86, 2.98, -44] as Vec3,
+  /** the project initials on chains (U3 `Initials`), one per project in page order, hung at `INITIALS.zs` */
+  initials: projects.map((p, i): InitialPlace => ({ id: p.id, position: [INITIALS.x, 2.5, INITIALS.zs[i]] })),
+  /** centre of the Stack tubes on the right wall (U4 `Tubes`: one per skill group on a ladder of fixed height) */
+  tubeWall: [TUBE.x, TUBE_CENTRE_Y, TUBE.z] as Vec3,
   /** the Education door: centre of a 3.2 m opening in the far wall (U4 `Door`) */
   door: [2.4, 1.6, -62] as Vec3,
 } as const;
 
-/** Journey parameters of the project sub-stops, one per initial (3.0 / 3.25 / 3.5 / 3.75 for four). */
-export const PROJECT_STOPS: readonly number[] = WORLD.initials.map((_, i) => 3 + i / WORLD.initials.length);
+/** Journey parameters of the project sub-stops: one per initial, the projects section split evenly (t = 3 + i/n). */
+export function projectStops(count: number): number[] {
+  const n = Math.max(1, count);
+  return Array.from({ length: n }, (_, i) => 3 + i / n);
+}
+
+export const PROJECT_STOPS: readonly number[] = projectStops(WORLD.initials.length);
 
 /**
  * Where each lit thing sits on screen (NDC) so it stays in the half (landscape) or third (portrait) of the viewport
@@ -201,13 +210,24 @@ export function heroVisibleWidth(aspectRatio: number, box?: HeroBox | null): num
 
 const mid = (a: Vec3, b: Vec3): Vec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 
-/** Builds the keyframe table for one aspect ratio (width / height). Sorted by t; first at 0, last at 7. */
-export function buildKeyframes(aspectRatio: number, box?: HeroBox | null): readonly Keyframe[] {
+/**
+ * Builds the keyframe table for one aspect ratio (width / height). Sorted by t; first at 0, last at 7. One project stop
+ * per initial (`projectStops`), each camera 3.8 m off the initials' line and 6.5 m in front of its initial: about 30°
+ * off the letter's face, so it reads, while the nearer initials fall outside the frame and the dolly never passes
+ * through one, however closely they hang.
+ */
+export function buildKeyframes(aspectRatio: number, box?: HeroBox | null, initials: readonly InitialPlace[] = WORLD.initials): readonly Keyframe[] {
   const kind = aspectKind(aspectRatio);
   const F = FRAMING[kind];
   const fov = DEFAULT_FOV;
   const look = (position: Vec3, point: Vec3, ndc: readonly [number, number]): Keyframe["target"] => solveTargetForNdc(position, point, ndc, fov, aspectRatio);
   const [bay1, bay2] = WORLD.bays;
+  const stops = projectStops(initials.length);
+  const projectFrames = (projectPosition: (p: Vec3) => Vec3): Keyframe[] =>
+    initials.map(({ position: p }, i) => {
+      const position = projectPosition(p);
+      return { t: stops[i], position, target: look(position, p, F.project), fov };
+    });
   const door = WORLD.door;
   const contactPosition: Vec3 = [door[0], 1.95, door[2] - 1.9];
   const contactTarget: Vec3 = [0.3, 2.3, -35];
@@ -216,7 +236,7 @@ export function buildKeyframes(aspectRatio: number, box?: HeroBox | null): reado
     const hero = heroGeometry(aspectRatio, box);
     const aboutPosition: Vec3 = [6.6, 2.2, 2.4];
     const experiencePosition: Vec3 = [5.0, 2.3, -1.0];
-    const projectPosition = (p: Vec3): Vec3 => [-1.2, 2.1, p[2] + 6.5];
+    const projectPosition = (p: Vec3): Vec3 => [p[0] - 3.8, 2.1, p[2] + 6.5];
     const stackPosition: Vec3 = [3.5, 2.9, -44.0];
     const educationPosition: Vec3 = [-2.0, 1.9, -52.5];
     const frames: Keyframe[] = [
@@ -224,7 +244,7 @@ export function buildKeyframes(aspectRatio: number, box?: HeroBox | null): reado
       { t: 1, position: aboutPosition, target: look(aboutPosition, WORLD.lamp, F.about), fov },
       { t: 2, position: experiencePosition, target: look(experiencePosition, mid(bay1, bay2), F.experience), fov },
       { t: 2.5, position: [2.6, 2.2, -8.5], target: look([2.6, 2.2, -8.5], bay2, F.experience), fov },
-      ...WORLD.initials.map((p, i): Keyframe => ({ t: PROJECT_STOPS[i], position: projectPosition(p), target: look(projectPosition(p), p, F.project), fov })),
+      ...projectFrames(projectPosition),
       { t: 4, position: stackPosition, target: look(stackPosition, WORLD.tubeWall, F.stack), fov },
       { t: 5, position: educationPosition, target: look(educationPosition, door, F.education), fov },
       { t: 5.5, position: [door[0], 1.7, door[2] + 1.2], target: [door[0], 1.7, door[2] - 5], fov },
@@ -238,8 +258,9 @@ export function buildKeyframes(aspectRatio: number, box?: HeroBox | null): reado
   const hero = heroGeometry(aspectRatio, box);
   const aboutPosition: Vec3 = [5.0, 1.8, 3.8];
   const experiencePosition: Vec3 = [3.5, 2.3, 2.5];
-  const projectPosition = (p: Vec3): Vec3 => [p[0], 1.6, p[2] + 7.0];
-  // far enough back that the seven-tube ladder fits between the top bar and the Stack text
+  // off the initials' line like landscape: straight down it, a nearer initial would hang right in front of the lens
+  const projectPosition = (p: Vec3): Vec3 => [p[0] - 3.8, 1.6, p[2] + 6.5];
+  // far enough back that the ladder fits between the top bar and the Stack text
   const stackPosition: Vec3 = [-2.5, 2.9, -44.0];
   const educationPosition: Vec3 = [door[0], 1.7, -47.0];
   const frames: Keyframe[] = [
@@ -247,7 +268,7 @@ export function buildKeyframes(aspectRatio: number, box?: HeroBox | null): reado
     { t: 1, position: aboutPosition, target: look(aboutPosition, WORLD.lamp, F.about), fov },
     { t: 2, position: experiencePosition, target: look(experiencePosition, mid(bay1, bay2), F.experience), fov },
     { t: 2.5, position: [4.0, 2.2, -8.0], target: look([4.0, 2.2, -8.0], bay2, F.experience), fov },
-    ...WORLD.initials.map((p, i): Keyframe => ({ t: PROJECT_STOPS[i], position: projectPosition(p), target: look(projectPosition(p), p, F.project), fov })),
+    ...projectFrames(projectPosition),
     { t: 4, position: stackPosition, target: look(stackPosition, WORLD.tubeWall, F.stack), fov },
     { t: 5, position: educationPosition, target: look(educationPosition, door, F.education), fov },
     { t: 5.5, position: [door[0], 1.7, door[2] + 1.2], target: [door[0], 1.7, door[2] - 5], fov },

@@ -23,6 +23,13 @@
   height: var(--track-h);
   margin: 0 64px;
 }
+/* the in-page editor's form beside the page (globals.css): the track ends where the form begins; the gutters are room enough */
+:global(html[data-editor-panel]) .rail {
+  right: var(--panel-w);
+}
+:global(html[data-editor-panel]) .inner {
+  margin: 0;
+}
 .track {
   position: absolute;
   left: 0;

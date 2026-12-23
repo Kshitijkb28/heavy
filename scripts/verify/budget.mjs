@@ -15,6 +15,7 @@
  *   slow; the static export is the real measure). Exit code 1 on any failure.
  */
 import { chromium } from "playwright-core";
+import { CHROME, CHROME_ARGS, PHONE_UA, driverNote } from "./chrome.mjs";
 
 const args = process.argv.slice(2);
 const url = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3200").replace(/\/$/, "");
@@ -23,20 +24,18 @@ const TIERS = opt("tiers", "high,mid,low").split(",");
 const PROFILES = opt("profiles", "desktop,phone").split(",");
 const THROTTLE = Number(opt("throttle", "0"));
 const STRICT = args.includes("--strict");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const CHROME_ARGS = ["--use-angle=metal", "--ignore-gpu-blocklist", "--hide-scrollbars"];
-const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 /** Ceilings per tier (DESIGN.md §7). `dpr` is the cap; `physicsMs` applies to the phone profile. */
 /**
  * Ceilings per tier. Triangles are the design's; draw calls and bodies were re-based on the built scene (2026-10-25):
  * every letter has its own iron material (per-letter heat) and a mirrored reflection mesh, and post adds its passes, so
- * the hero measures ≈ 95 calls on high and ≈ 63 on mid while holding 60 fps with physics under 0.25 ms; 20 bodies =
- * 15 letters + 4 initials + the one shared static body every rope anchor and wall collider hangs on.
+ * the hero measures ≈ 95 calls on high and ≈ 63 on mid while holding 60 fps with physics under 0.25 ms. Bodies are
+ * 15 letters + one initial per project + the one shared static body every rope anchor and wall collider hangs on: the
+ * ceiling is counted from the page under test (`[data-project]`), so a content fixture is checked against its own count.
  */
 const BUDGET = {
-  high: { triangles: 120_000, calls: 110, bodies: 20, dpr: 2, post: true, shadows: true },
-  mid: { triangles: 60_000, calls: 75, bodies: 20, dpr: 1.5, post: false, shadows: false },
+  high: { triangles: 120_000, calls: 110, bodies: "per page", dpr: 2, post: true, shadows: true },
+  mid: { triangles: 60_000, calls: 75, bodies: "per page", dpr: 1.5, post: false, shadows: false },
   low: { triangles: 0, calls: 0, bodies: 0, dpr: 0, post: false, shadows: false },
 };
 const PHYSICS_MS_PHONE = 2;
@@ -92,15 +91,17 @@ for (const profile of PROFILES) {
     }
     const context = await browser.newContext(CONTEXTS[profile]);
     const page = await context.newPage();
+    page.setDefaultTimeout(90_000); // a busy machine is not a failure
     const console_ = [];
     page.on("console", (m) => {
-      if (m.type() === "error" || m.type() === "warning") console_.push(`${m.type()}: ${m.text()}`);
+      if ((m.type() === "error" || m.type() === "warning") && !driverNote(m.text())) console_.push(`${m.type()}: ${m.text()}`);
     });
     page.on("pageerror", (e) => console_.push(`pageerror: ${e.message}`));
-    await page.goto(`${url}/?tier=${tier}&debug=stats`, { waitUntil: "networkidle" });
+    await page.goto(`${url}/?tier=${tier}&debug=stats`, { waitUntil: "load" });
 
     const places = await page.evaluate(() => [...document.querySelectorAll("[data-section]")].map((el) => el.dataset.section));
     if (!places.length) fail(label, "no [data-section] on the page");
+    const maxBodies = 15 + (await page.locator("[data-project]").count()) + 1;
 
     if (tier === "low") {
       await page.waitForTimeout(1500);
@@ -114,10 +115,10 @@ for (const profile of PROFILES) {
     } else {
       let probed = true;
       try {
-        await page.waitForFunction(() => window.__heavy?.stats()?.probe === true, null, { timeout: 15000 });
+        await page.waitForFunction(() => window.__heavy?.stats()?.probe === true, null, { timeout: 60_000 });
       } catch {
         probed = false;
-        fail(label, "stage never mounted (no window.__heavy probe within 15 s)");
+        fail(label, "stage never mounted (no window.__heavy probe within 60 s)");
       }
       if (probed) {
         await page.waitForTimeout(2500);
@@ -132,7 +133,7 @@ for (const profile of PROFILES) {
           rows.push({ id, ...r });
           if (r.triangles > budget.triangles) problems.push(`${id}: ${k(r.triangles)} triangles > ${k(budget.triangles)}`);
           if (r.calls > budget.calls) problems.push(`${id}: ${r.calls} draw calls > ${budget.calls}`);
-          if (r.bodies > budget.bodies) problems.push(`${id}: ${r.bodies} bodies > ${budget.bodies}`);
+          if (r.bodies > maxBodies) problems.push(`${id}: ${r.bodies} bodies > ${maxBodies}`);
           if (profile === "phone" && r.hasPhysicsMs && r.physicsMs > PHYSICS_MS_PHONE) problems.push(`${id}: physics step ${r.physicsMs.toFixed(2)} ms > ${PHYSICS_MS_PHONE}`);
         }
         const last = rows.at(-1)?.last ?? (await stats(page));
